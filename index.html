@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ruth Allman | Turning Education on Its Head</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --green:  #4caf3f;
+      --yellow: #f9d84a;
+      --red:    #e03c31;
+      --blue:   #2d86c8;
+      --orange: #f47c20;
+      --cream:  #fdf8ed;
+      --dark:   #1a2e1a;
+      --white:  #ffffff;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:'Nunito',sans-serif; background:var(--cream); color:var(--dark); overflow-x:hidden; }
+
+    /* ── NAV ── */
+    nav {
+      position:fixed; top:0; left:0; right:0; z-index:200;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 48px;
+      background:rgba(253,248,237,0.95);
+      backdrop-filter:blur(10px);
+      border-bottom:2px solid var(--yellow);
+    }
+    .nav-logo { font-family:'Fredoka One',cursive; font-size:1.3rem; color:var(--green); }
+    .nav-links { display:flex; gap:32px; list-style:none; }
+    .nav-links a { text-decoration:none; font-weight:700; font-size:0.95rem; color:var(--dark); transition:color 0.2s; }
+    .nav-links a:hover { color:var(--green); }
+    .nav-cta { background:var(--green)!important; color:var(--white)!important; padding:8px 22px; border-radius:50px; transition:background 0.2s,transform 0.2s!important; }
+    .nav-cta:hover { background:var(--dark)!important; transform:scale(1.05); }
+
+    /* Hamburger button */
+    .hamburger {
+      display:none; flex-direction:column; gap:6px;
+      cursor:pointer; background:none; border:none; padding:6px;
+      z-index:1001; position:relative;
+    }
+    .hamburger span {
+      display:block; width:28px; height:3px;
+      background:var(--dark); border-radius:3px;
+      transition:all 0.35s cubic-bezier(0.22,1,0.36,1);
+    }
+    .hamburger.open span { background:var(--white); }
+    .hamburger.open span:nth-child(1) { transform:translateY(9px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity:0; transform:scaleX(0); }
+    .hamburger.open span:nth-child(3) { transform:translateY(-9px) rotate(-45deg); }
+
+    /* Mobile full-screen overlay */
+    .mobile-overlay {
+      display:none; position:fixed; inset:0;
+      background:#1a2e1a; z-index:1000;
+      flex-direction:column; justify-content:center;
+      align-items:center; gap:36px;
+    }
+    .mobile-overlay.open { display:flex; }
+    .mobile-overlay a {
+      font-family:'Fredoka One',cursive; font-size:2rem;
+      color:var(--white); text-decoration:none;
+      transition:color 0.2s, transform 0.2s;
+    }
+    .mobile-overlay a:hover { color:var(--yellow); transform:scale(1.05); }
+    .mobile-close {
+      position:absolute; top:24px; right:28px;
+      font-size:2rem; color:var(--white); background:none;
+      border:none; cursor:pointer; font-family:'Fredoka One',cursive;
+    }
+
+    @media (max-width:768px) {
+      .hamburger { display:flex; }
+      .nav-links  { display:none!important; }
+      nav { padding:14px 24px; }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position:relative; min-height:100vh;
+      display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+      overflow:hidden; padding-top:80px;
+      background:linear-gradient(160deg,#fffde8 0%,#e8f5e2 60%,#fffde8 100%);
+    }
+    .stars-bg { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+    .star {
+      position:absolute; border-radius:0;
+      clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+      opacity:0.15;
+    }
+    @keyframes starDrift {
+      0%,100% { transform:translateY(0) rotate(0deg) scale(1); }
+      33%      { transform:translateY(-22px) rotate(15deg) scale(1.08); }
+      66%      { transform:translateY(-8px) rotate(-10deg) scale(0.95); }
+    }
+    @keyframes heroBannerEntrance {
+      0%   { transform:translateY(40px) scale(0.95); opacity:0; }
+      100% { transform:translateY(0) scale(1); opacity:1; }
+    }
+    @keyframes heroTextEntrance {
+      0%   { transform:translateY(30px); opacity:0; }
+      100% { transform:translateY(0); opacity:1; }
+    }
+    @keyframes pulseGlow {
+      0%,100% { box-shadow:0 20px 60px rgba(76,175,63,0.18); }
+      50%      { box-shadow:0 20px 80px rgba(76,175,63,0.38); }
+    }
+    @keyframes btnPulse {
+      0%,100% { transform:translateY(0); box-shadow:0 6px 0 #2e7a24; }
+      50%      { transform:translateY(-4px); box-shadow:0 10px 0 #2e7a24; }
+    }
+    .hero-banner-img {
+      width:min(820px,92vw); border-radius:24px;
+      position:relative; z-index:2;
+      animation:heroBannerEntrance 0.9s cubic-bezier(0.22,1,0.36,1) forwards,
+                pulseGlow 4s ease-in-out 1s infinite;
+    }
+    .hero-text {
+      position:relative; z-index:2; text-align:center;
+      margin-top:40px; padding:0 24px;
+      animation:heroTextEntrance 0.8s cubic-bezier(0.22,1,0.36,1) 0.3s both;
+    }
+    .hero-text h1 { font-family:'Fredoka One',cursive; font-size:clamp(2.2rem,5vw,3.8rem); color:var(--green); line-height:1.1; }
+    .hero-text h1 span { color:var(--red); }
+    .hero-text p { margin-top:16px; font-size:1.2rem; color:#444; max-width:580px; margin-left:auto; margin-right:auto; line-height:1.7; }
+    .hero-text .imagine {
+      font-family:'Playfair Display',serif; font-style:italic;
+      font-size:1.35rem; color:var(--dark); margin-top:24px;
+      background:var(--yellow); display:inline-block;
+      padding:10px 28px; border-radius:12px; box-shadow:4px 4px 0 var(--orange);
+    }
+    .hero-buttons { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:36px; }
+    .btn-primary {
+      background:var(--green); color:var(--white);
+      padding:16px 36px; border-radius:50px;
+      font-family:'Fredoka One',cursive; font-size:1.1rem;
+      text-decoration:none; box-shadow:0 6px 0 #2e7a24;
+      transition:transform 0.15s,box-shadow 0.15s; display:inline-block;
+      animation:btnPulse 2.5s ease-in-out 1.5s infinite;
+    }
+    .btn-primary:hover { transform:translateY(-3px); box-shadow:0 9px 0 #2e7a24; animation:none; }
+    .btn-secondary {
+      background:var(--yellow); color:var(--dark);
+      padding:16px 36px; border-radius:50px;
+      font-family:'Fredoka One',cursive; font-size:1.1rem;
+      text-decoration:none; box-shadow:0 6px 0 #c9a800;
+      transition:transform 0.15s,box-shadow 0.15s; display:inline-block;
+    }
+    .btn-secondary:hover { transform:translateY(-3px); box-shadow:0 9px 0 #c9a800; }
+    .wave { width:100%; line-height:0; display:block; }
+
+    /* ── SECTION BASE ── */
+    section { padding:90px 24px; }
+    .container { max-width:1100px; margin:0 auto; }
+    .section-label { font-family:'Fredoka One',cursive; font-size:0.95rem; letter-spacing:3px; text-transform:uppercase; color:var(--orange); margin-bottom:10px; }
+    .section-title { font-family:'Fredoka One',cursive; font-size:clamp(2rem,4vw,3rem); color:var(--dark); line-height:1.15; margin-bottom:20px; }
+    .section-title span { color:var(--green); }
+
+    /* ── IMAGINE ── */
+    .imagine-section { background:var(--green); color:var(--white); text-align:center; padding:80px 24px; }
+    .imagine-section h2 { font-family:'Fredoka One',cursive; font-size:clamp(2rem,4.5vw,3.2rem); margin-bottom:16px; }
+    .imagine-section p { font-size:1.15rem; max-width:700px; margin:0 auto; line-height:1.8; opacity:0.92; }
+
+    /* ── BENEFITS ── */
+    .benefits-section { background:var(--cream); }
+    .benefits-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:28px; margin-top:48px; }
+    .benefit-card {
+      background:var(--white); border-radius:20px; padding:36px 28px;
+      text-align:center; box-shadow:0 4px 24px rgba(0,0,0,0.07);
+      border-top:5px solid var(--green); transition:transform 0.3s;
+    }
+    .benefit-card:nth-child(2) { border-color:var(--yellow); }
+    .benefit-card:nth-child(3) { border-color:var(--red); }
+    .benefit-card:nth-child(4) { border-color:var(--blue); }
+    .benefit-card:hover { transform:translateY(-6px); }
+    .benefit-icon { font-size:2.8rem; margin-bottom:16px; }
+    .benefit-card h3 { font-family:'Fredoka One',cursive; font-size:1.25rem; color:var(--dark); margin-bottom:10px; }
+    .benefit-card p { font-size:0.97rem; color:#555; line-height:1.7; }
+
+    /* ── BOOK SECTION ── */
+    .book-section {
+      background:linear-gradient(135deg,#1a2e1a 0%,#2d5a27 100%);
+      color:var(--white); overflow:hidden; position:relative;
+    }
+    .book-section::before {
+      content:''; position:absolute; top:-80px; right:-80px;
+      width:400px; height:400px; border-radius:50%;
+      background:rgba(249,216,74,0.08);
+    }
+    .book-layout { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+    @media (max-width:768px) {
+      .book-layout { grid-template-columns:1fr; text-align:center; }
+      .book-scene { margin:0 auto; }
+    }
+
+    /* CSS 3D Book */
+    .book-scene {
+      perspective: 1000px;
+      width: 220px;
+      height: 300px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .book-3d-css {
+      width: 220px;
+      height: 300px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateY(-28deg) rotateX(3deg);
+      animation: bookHover 4s ease-in-out infinite;
+      filter: drop-shadow(-18px 28px 36px rgba(0,0,0,0.6));
+      transition: filter 0.4s ease;
+    }
+    .book-scene:hover .book-3d-css {
+      filter: drop-shadow(-22px 32px 44px rgba(0,0,0,0.75));
+    }
+    @keyframes bookHover {
+      0%,100% { transform: rotateY(-28deg) rotateX(3deg) translateY(0); }
+      50%      { transform: rotateY(-28deg) rotateX(3deg) translateY(-14px); }
+    }
+    /* Front face */
+    .book-front-css {
+      position: absolute;
+      width: 220px; height: 300px;
+      border-radius: 2px 6px 6px 2px;
+      overflow: hidden;
+      transform: translateZ(18px);
+      backface-visibility: hidden;
+    }
+    .book-front-css img { width:100%; height:100%; object-fit:cover; display:block; }
+    /* Spine */
+    .book-spine-css {
+      position: absolute;
+      width: 36px; height: 300px;
+      left: 0;
+      background: linear-gradient(to right, #143a12, #2d7a27, #3d9a35);
+      transform: rotateY(-90deg) translateZ(18px);
+      transform-origin: left center;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: inset -4px 0 10px rgba(0,0,0,0.35);
+    }
+    .book-spine-css span {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: 'Fredoka One', cursive;
+      font-size: 0.65rem;
+      color: var(--yellow);
+      letter-spacing: 2px;
+    }
+    /* Back */
+    .book-back-css {
+      position: absolute;
+      width: 220px; height: 300px;
+      background: linear-gradient(135deg, #2d5a27, #1a3a1a);
+      transform: translateZ(-18px) rotateY(180deg);
+      backface-visibility: hidden;
+    }
+    /* Pages */
+    .book-pages-css {
+      position: absolute;
+      right: -17px; top: 1px;
+      width: 18px; height: 298px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #f5f0e8 0px, #f5f0e8 2px,
+        #ddd8ce 2px, #ddd8ce 3px
+      );
+      transform: rotateY(90deg);
+      transform-origin: left center;
+    }
+    /* Shadow on ground */
+    .book-shadow-css {
+      position: absolute;
+      bottom: -18px; left: 20px;
+      width: 180px; height: 20px;
+      background: rgba(0,0,0,0.25);
+      border-radius: 50%;
+      filter: blur(12px);
+      animation: shadowScale 4s ease-in-out infinite;
+    }
+    @keyframes shadowScale {
+      0%,100% { transform: scaleX(1); opacity: 0.25; }
+      50%      { transform: scaleX(0.85); opacity: 0.15; }
+    }
+        .book-info .section-label { color:var(--yellow); }
+    .book-info .section-title { color:var(--white); }
+    .book-info .section-title span { color:var(--yellow); }
+    .book-info p { font-size:1.05rem; line-height:1.8; opacity:0.88; margin-bottom:20px; }
+    .book-price { font-family:'Fredoka One',cursive; font-size:2.4rem; color:var(--yellow); margin-bottom:8px; }
+    .book-isbn { font-size:0.85rem; opacity:0.6; margin-bottom:28px; }
+
+    /* ── ABOUT ── */
+    .about-section { background:var(--white); }
+    .about-layout { display:grid; grid-template-columns:360px 1fr; gap:60px; align-items:start; }
+    @media (max-width:768px) {
+      .about-layout { grid-template-columns:1fr; }
+      .about-photo-wrap { margin:0 auto; }
+    }
+    .about-photo-wrap { position:relative; width:320px; }
+    .about-photo-wrap::before {
+      content:''; position:absolute; top:20px; left:20px;
+      width:100%; height:100%;
+      background:linear-gradient(135deg,#1a2e1a 0%,#2d5a27 100%);
+      border-radius:20px; z-index:0;
+    }
+    .about-photo {
+      position:relative; z-index:1; width:100%;
+      border-radius:20px; object-fit:cover; object-position:top center;
+      box-shadow:0 16px 48px rgba(0,0,0,0.15);
+    }
+    .about-badge {
+      position:absolute; bottom:-16px; right:-16px; z-index:2;
+      background:var(--green); color:var(--white);
+      font-family:'Fredoka One',cursive; font-size:0.85rem;
+      padding:10px 18px; border-radius:50px;
+      box-shadow:0 4px 16px rgba(76,175,63,0.4); text-align:center; line-height:1.4;
+    }
+    .about-content p { font-size:1.05rem; line-height:1.85; color:#444; margin-bottom:18px; }
+    .about-stats { display:flex; gap:24px; flex-wrap:wrap; margin-top:32px; }
+    .stat { background:var(--cream); border-radius:16px; padding:20px 24px; text-align:center; min-width:100px; border-bottom:4px solid var(--green); }
+    .stat-num { font-family:'Fredoka One',cursive; font-size:2rem; color:var(--green); }
+    .stat-label { font-size:0.82rem; color:#666; margin-top:4px; }
+
+    /* ── AWARD — medium-dark forest green ── */
+    .award-section {
+      background:linear-gradient(135deg,#2d5a27 0%,#3d7a35 100%);
+      color:var(--white); text-align:center; padding:80px 24px;
+      position:relative; overflow:hidden;
+    }
+    .award-section::before {
+      content:'🏆'; font-size:200px; position:absolute; opacity:0.05;
+      top:50%; left:50%; transform:translate(-50%,-50%);
+    }
+    .award-badge-wrap {
+      display:inline-flex; flex-direction:column; align-items:center; gap:16px;
+      background:rgba(255,255,255,0.1); border:2px solid rgba(249,216,74,0.4);
+      border-radius:24px; padding:48px 60px; backdrop-filter:blur(8px);
+      position:relative; z-index:1;
+    }
+    .award-icon { font-size:3.5rem; }
+    .award-badge-wrap h2 { font-family:'Fredoka One',cursive; font-size:clamp(1.8rem,4vw,2.8rem); color:var(--yellow); }
+    .award-badge-wrap p { font-size:1.05rem; opacity:0.9; line-height:1.7; max-width:500px; }
+    .award-event { font-family:'Fredoka One',cursive; font-size:1.1rem; color:var(--yellow); margin-top:8px; }
+
+    /* ── METHOD ── */
+    .method-section { background:var(--cream); }
+    .method-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:24px; margin-top:48px; }
+    .method-card {
+      background:var(--white); border-radius:20px; padding:40px 28px;
+      text-align:center; position:relative; overflow:hidden;
+      box-shadow:0 4px 24px rgba(0,0,0,0.06);
+    }
+    .method-card::before { content:''; position:absolute; top:0; left:0; right:0; height:6px; }
+    .method-card:nth-child(1)::before { background:var(--green); }
+    .method-card:nth-child(2)::before { background:var(--blue); }
+    .method-card:nth-child(3)::before { background:var(--orange); }
+    .method-card:nth-child(4)::before { background:var(--red); }
+    .method-num { font-family:'Fredoka One',cursive; font-size:3rem; color:rgba(0,0,0,0.06); line-height:1; margin-bottom:8px; }
+    .method-card h3 { font-family:'Fredoka One',cursive; font-size:1.2rem; color:var(--dark); margin-bottom:10px; }
+    .method-card p { font-size:0.95rem; color:#666; line-height:1.7; }
+
+    /* ── WHO IT'S FOR ── */
+    .for-section { background:var(--yellow); text-align:center; padding:80px 24px; }
+    .for-section .section-title { color:var(--dark); }
+    .for-list { display:flex; flex-wrap:wrap; gap:16px; justify-content:center; margin-top:40px; }
+    .for-pill {
+      background:var(--white); color:var(--dark);
+      font-family:'Fredoka One',cursive; font-size:1.05rem;
+      padding:14px 28px; border-radius:50px;
+      box-shadow:0 4px 0 rgba(0,0,0,0.1); transition:transform 0.2s;
+    }
+    .for-pill:hover { transform:translateY(-4px); }
+
+    /* ── FINAL CTA ── */
+    .cta-section { background:var(--green); text-align:center; padding:100px 24px; position:relative; overflow:hidden; }
+    .cta-section::before { content:'⭐'; font-size:300px; position:absolute; opacity:0.05; top:50%; left:50%; transform:translate(-50%,-50%); }
+    .cta-section h2 { font-family:'Fredoka One',cursive; font-size:clamp(2rem,5vw,3.5rem); color:var(--white); margin-bottom:16px; position:relative; z-index:1; }
+    .cta-section p { font-size:1.15rem; color:rgba(255,255,255,0.88); max-width:560px; margin:0 auto 40px; line-height:1.8; position:relative; z-index:1; }
+    .btn-white {
+      background:var(--white); color:var(--green);
+      padding:18px 48px; border-radius:50px;
+      font-family:'Fredoka One',cursive; font-size:1.2rem;
+      text-decoration:none; box-shadow:0 8px 0 rgba(0,0,0,0.15);
+      transition:transform 0.15s,box-shadow 0.15s; display:inline-block; position:relative; z-index:1;
+    }
+    .btn-white:hover { transform:translateY(-4px); box-shadow:0 12px 0 rgba(0,0,0,0.15); }
+
+    /* ── FOOTER ── */
+    footer { background:var(--dark); color:rgba(255,255,255,0.6); text-align:center; padding:32px 24px; font-size:0.9rem; }
+    footer span { color:var(--yellow); }
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background:var(--cream); }
+    ::-webkit-scrollbar-thumb { background:var(--green); border-radius:3px; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">✨ Ruth Allman</div>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#book">The Book</a></li>
+    <li><a href="#method">The Method</a></li>
+    <li><a href="#contact" class="nav-cta">Book a Call</a></li>
+  </ul>
+</nav>
+
+<!-- Mobile Overlay -->
+<div class="mobile-overlay" id="mobile-overlay">
+  <button class="mobile-close" id="mobile-close">✕</button>
+  <a href="#about"  onclick="closeMobile()">About</a>
+  <a href="#book"   onclick="closeMobile()">The Book</a>
+  <a href="#method" onclick="closeMobile()">The Method</a>
+  <a href="#contact" onclick="closeMobile()">Book a Call</a>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="stars-bg">
+    <div class="star" style="width:80px;height:80px;background:var(--red);top:8%;left:5%;animation:starDrift 5s ease-in-out 0s infinite;"></div>
+    <div class="star" style="width:60px;height:60px;background:var(--blue);top:15%;right:8%;animation:starDrift 7s ease-in-out 1s infinite;"></div>
+    <div class="star" style="width:50px;height:50px;background:var(--orange);bottom:20%;left:10%;animation:starDrift 6s ease-in-out 2s infinite;"></div>
+    <div class="star" style="width:70px;height:70px;background:var(--green);bottom:25%;right:6%;animation:starDrift 8s ease-in-out 0.5s infinite;"></div>
+    <div class="star" style="width:40px;height:40px;background:var(--yellow);top:40%;left:2%;animation:starDrift 5.5s ease-in-out 3s infinite;"></div>
+    <div class="star" style="width:55px;height:55px;background:var(--red);top:35%;right:3%;animation:starDrift 7.5s ease-in-out 1.5s infinite;"></div>
+  </div>
+
+  <img src="images/banner.jpg" alt="Turning Education on Its Head" class="hero-banner-img" data-aos="zoom-in" data-aos-duration="800"/>
+
+  <div class="hero-text" data-aos="fade-up" data-aos-delay="200">
+    <h1>Raising <span>Smart,</span> Trouble-Free Children!</h1>
+    <p class="imagine">"Imagine your child opening their eyes to excitedly greet you and say —<br><em>Mom, what are we going to learn today?</em>"</p>
+    <p style="margin-top:20px;">It is possible. It's a reality — with the Ruth Allman Method of Education.</p>
+    <div class="hero-buttons">
+      <a href="#contact" class="btn-primary">📅 Book a Free Discovery Call</a>
+      <a href="#book" class="btn-secondary">📖 Get the Book</a>
+    </div>
+  </div>
+</section>
+
+<svg class="wave" viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg">
+  <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" fill="#4caf3f"/>
+</svg>
+
+<!-- IMAGINE -->
+<section class="imagine-section">
+  <div class="container">
+    <h2 data-aos="fade-up">Imagine a Different Kind of Learning 🌟</h2>
+    <p data-aos="fade-up" data-aos-delay="150">
+      Your child will embrace learning without fear or resistance.<br/>
+      Your child will begin to <strong>love learning</strong> — even the subjects they hate!<br/>
+      We help children focus and effortlessly become high achievers.<br/>
+      Our system ensures trouble-free kids who are easy to help and love.
+    </p>
+  </div>
+</section>
+
+<svg class="wave" viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" style="background:#4caf3f;">
+  <path d="M0,30 C360,0 1080,60 1440,30 L1440,60 L0,60 Z" fill="#fdf8ed"/>
+</svg>
+
+<!-- BENEFITS -->
+<section class="benefits-section" id="method">
+  <div class="container">
+    <p class="section-label" data-aos="fade-up">Why It Works</p>
+    <h2 class="section-title" data-aos="fade-up" data-aos-delay="100">The <span>Greatest Gift</span> You Can Give Your Child</h2>
+    <p style="max-width:620px;color:#555;line-height:1.8;" data-aos="fade-up" data-aos-delay="150">The greatest thing for a child's foundation is a good education from a young age. When we start empowering them early, we limit all sorts of problems going forward.</p>
+    <div class="benefits-grid">
+      <div class="benefit-card" data-aos="fade-up" data-aos-delay="0"><div class="benefit-icon">🧠</div><h3>Smart &amp; Confident</h3><p>Children learn to feel smart, be smart, and embrace their inner genius — no matter how much they struggled before.</p></div>
+      <div class="benefit-card" data-aos="fade-up" data-aos-delay="100"><div class="benefit-icon">🎯</div><h3>Focused High Achievers</h3><p>We help children learn to focus and effortlessly rise to the top — turning effort into joy.</p></div>
+      <div class="benefit-card" data-aos="fade-up" data-aos-delay="200"><div class="benefit-icon">❤️</div><h3>Trouble-Free &amp; Happy</h3><p>When children feel valued and loved, they become grounded and make good decisions that last a lifetime.</p></div>
+      <div class="benefit-card" data-aos="fade-up" data-aos-delay="300"><div class="benefit-icon">👩‍👦</div><h3>Happier Parents</h3><p>You'll become an even better and happier parent — fulfilling your deepest purpose as a family.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOK -->
+<section class="book-section" id="book">
+  <div class="container">
+    <div class="book-layout">
+
+      <!-- CSS 3D Book -->
+      <div style="display:flex;justify-content:center;align-items:center;padding:60px 20px;" data-aos="fade-right" data-aos-duration="800">
+        <div style="position:relative;">
+          <div class="book-scene">
+            <div class="book-3d-css">
+              <div class="book-spine-css"><span>HARMONY HEROES · RUTH ALLMAN</span></div>
+              <div class="book-front-css">
+                <img src="images/book-cover.jpg" alt="Harmony Heroes Cover" style="width:100%;height:100%;object-fit:cover;object-position:right center;display:block;" />
+              </div>
+              <div class="book-back-css"></div>
+              <div class="book-pages-css"></div>
+            </div>
+          </div>
+          <div class="book-ground-shadow"></div>
+        </div>
+      </div>
+
+      <!-- Book Info -->
+      <div class="book-info" data-aos="fade-left" data-aos-duration="800">
+        <p class="section-label">New Book Release</p>
+        <h2 class="section-title">Harmony Heroes:<br/><span>Saving the World with Music</span></h2>
+        <p>
+          A vibrant, colorful children's book written by Ruth Allman — where a team of young superheroes discover that music has the power to heal, unite, and change the world.
+        </p>
+        <p>
+          Perfect for young readers and a wonderful tool for parents and educators who believe in the power of joy-filled learning.
+        </p>
+        <div class="book-price">$12.99</div>
+        <div class="book-isbn">ISBN: 979-8-218-72991-2</div>
+        <a href="https://www.amazon.com/Harmony-Heroes-Saving-World-Music/dp/B0GL8VMQG2/ref=sr_1_1?crid=G3G1U7NSAIOA&dib=eyJ2IjoiMSJ9.HKHGBv7NSIcXoARBxIXw_90xCL8WQcBEauBy18PrgPdXdn4MRz1OY16VG63CWeiK8QkJXQjpcdl3CsbkkpovK50XQ5-BwhA9x9xAR-wB6hD_apWXG2nT0CDa93znY0ZJ1avzUU4SewtDUTL0mnVf_0swLHo8RXHSIIoZAUjmwtelbDTND4ZKx3ySbIBqnEoltgmW-3RatQodtwVGeLl7W7l2zdj1t5LQ_Y10Hg5SNSA.0VLwarvdFVsR2hQXYBsoIjuhlDo8rQhZrDT4o-8f2Yc&dib_tag=se&keywords=Harmony+Heroes%3A+Saving+the+World+with+Music&qid=1774897596&sprefix=harmony+heroes+saving+the+world+with+music%2Caps%2C347&sr=8-1" target="_blank" class="btn-secondary">🛒 Get Your Copy on Amazon</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-section" id="about">
+  <div class="container">
+    <div class="about-layout">
+      <div data-aos="fade-right">
+        <div class="about-photo-wrap">
+          <img src="images/ruth-photo.jpg" alt="Ruth Allman" class="about-photo" style="height:400px;object-position:62% top;"/>
+          <div class="about-badge">✨ 25+ Years<br/>Educator &amp; RN</div>
+        </div>
+      </div>
+      <div data-aos="fade-left" data-aos-delay="150">
+        <p class="section-label">Meet the Author</p>
+        <h2 class="section-title">Who is <span>Ruth Allman?</span></h2>
+        <p>Ruth Allman loves to teach. She was given the opportunity to learn from her mother at home from the age of 5 years old — and was quickly empowered to teach her younger brothers. What joy and excitement that brought her!</p>
+        <p>As an Educator, Ruth teaches any sophisticated subject to any child, no matter their age, and she always makes it fun. As a Registered Nurse with over 25 years of service and a CPR Instructor, her passion for caring extends beyond the classroom.</p>
+        <p>Ruth Allman is gifted with the ability to take any child and find the <strong>potential genius within them</strong> — no matter how much they struggled before.</p>
+        <div class="about-stats">
+          <div class="stat"><div class="stat-num">25+</div><div class="stat-label">Years as RN</div></div>
+          <div class="stat"><div class="stat-num">21+</div><div class="stat-label">Years Educating</div></div>
+          <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Children Inspired</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AWARD -->
+<section class="award-section">
+  <div class="container" data-aos="zoom-in" data-aos-duration="700">
+    <div class="award-badge-wrap">
+      <div class="award-icon">🏆</div>
+      <h2>2026 Honoree</h2>
+      <p>Ruth Allman has been recognized as a <strong>Community Award Honoree</strong> at the prestigious Black Authors Festival — a celebration of voices that matter.</p>
+      <div class="award-event">4th Annual Black Authors Festival · Sag Harbor, NY<br/><span style="font-size:0.9rem;opacity:0.8;">Break Water Yacht Club · August 1, 2026</span></div>
+      <a href="https://www.blackauthorsfestival.com" target="_blank" class="btn-secondary" style="margin-top:8px;">🌐 blackauthorsfestival.com</a>
+    </div>
+  </div>
+</section>
+
+<!-- METHOD -->
+<section class="method-section">
+  <div class="container">
+    <p class="section-label" data-aos="fade-up">The Secret</p>
+    <h2 class="section-title" data-aos="fade-up" data-aos-delay="100">What Makes It Work? <span>JOY.</span> 🎉</h2>
+    <p style="max-width:600px;color:#555;line-height:1.8;" data-aos="fade-up" data-aos-delay="150">The Ruth Allman Method is built on four pillars of genuine connection — the kind that transforms both children and parents.</p>
+    <div class="method-grid">
+      <div class="method-card" data-aos="flip-left" data-aos-delay="0"><div class="method-num">01</div><h3>Connect with Yourself</h3><p>Rediscover who you are as a parent. Your confidence grows as your child flourishes.</p></div>
+      <div class="method-card" data-aos="flip-left" data-aos-delay="100"><div class="method-num">02</div><h3>Connect with Your Child</h3><p>Build a bond that goes beyond teaching — a relationship rooted in trust and love.</p></div>
+      <div class="method-card" data-aos="flip-left" data-aos-delay="200"><div class="method-num">03</div><h3>Play Together</h3><p>Learning is always fun and playful. Joy is the engine that drives everything.</p></div>
+      <div class="method-card" data-aos="flip-left" data-aos-delay="300"><div class="method-num">04</div><h3>Care for Each Other</h3><p>Every member of the family wins. Empowered children make better decisions for life.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO IT'S FOR -->
+<section class="for-section">
+  <div class="container">
+    <p class="section-label" data-aos="fade-up" style="color:var(--orange);">Is This For You?</p>
+    <h2 class="section-title" data-aos="fade-up" data-aos-delay="100">This Method is <span style="color:var(--green);">For Parents Who...</span></h2>
+    <div class="for-list">
+      <div class="for-pill" data-aos="zoom-in" data-aos-delay="0">💞 Value Connection</div>
+      <div class="for-pill" data-aos="zoom-in" data-aos-delay="80">🎮 Value Play</div>
+      <div class="for-pill" data-aos="zoom-in" data-aos-delay="160">🌱 Value Vulnerability</div>
+      <div class="for-pill" data-aos="zoom-in" data-aos-delay="240">🏆 Want the Best for Their Child</div>
+      <div class="for-pill" data-aos="zoom-in" data-aos-delay="320">📚 Believe in Joyful Learning</div>
+      <div class="for-pill" data-aos="zoom-in" data-aos-delay="400">🌟 Are Ready to See Change</div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="cta-section" id="contact">
+  <div class="container">
+    <h2 data-aos="fade-up">Ready to Set Your Child Up<br/>for a Lifetime of Success? 🚀</h2>
+    <p data-aos="fade-up" data-aos-delay="100">Book a complimentary discovery session today. Ruth is here and ready to guide you through a fun, playful, and life-changing experience.</p>
+    <a href="mailto:ruth@ruthallman.com" class="btn-white" data-aos="zoom-in" data-aos-delay="200">📅 Book Your Free Discovery Session</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 <span>Ruth Allman</span> · Turning Education on Its Head · All Rights Reserved</p>
+  <p style="margin-top:8px;">The Ruth Allman Method of Education</p>
+  <p style="margin-top:16px; font-size:0.8rem; opacity:0.45;">Built by <span style="color:var(--yellow);">Renz Tumpalan</span></p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script>
+  AOS.init({ duration:700, once:true, offset:80, easing:'ease-out-cubic' });
+
+  const hamburger    = document.getElementById('hamburger');
+  const mobileOverlay = document.getElementById('mobile-overlay');
+  const mobileClose  = document.getElementById('mobile-close');
+
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileOverlay.classList.toggle('open');
+    document.body.style.overflow = mobileOverlay.classList.contains('open') ? 'hidden' : '';
+  });
+
+  function closeMobile() {
+    hamburger.classList.remove('open');
+    mobileOverlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  mobileClose.addEventListener('click', closeMobile);
+</script>
+</body>
+</html>
